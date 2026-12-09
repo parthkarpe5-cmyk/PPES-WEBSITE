@@ -71,7 +71,7 @@ export function Footer() {
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-white/55">
-              Prarambha Path Evening School — Empowering students in Mencurem, Bicholim through
+              Prarambha Path Educational Services — Empowering students in Mencurem, Bicholim through
               experiential learning, Gurukul values, and holistic growth.
             </p>
 
@@ -187,7 +187,7 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/8 pt-8 md:flex-row">
           <div className="flex flex-col items-center gap-1 md:items-start">
             <p className="text-xs text-white/30">
-              &copy; {new Date().getFullYear()} Prarambha Path Evening School. All rights reserved.
+              &copy; {new Date().getFullYear()} Prarambha Path Educational Services. All rights reserved.
             </p>
             <p className="text-xs text-white/30">
               MSME Registered &middot; Udyam No. UDYAM-GA-01-0062293
