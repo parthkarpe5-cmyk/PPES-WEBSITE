@@ -53,6 +53,23 @@ export default function JoinPage() {
         ...form,
         createdAt: serverTimestamp(),
       })
+
+      // Email the team about the new application. The application is already
+      // saved, so an email failure is logged but not shown to the applicant.
+      try {
+        const resp = await fetch("/api/join", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...form, createdAt: new Date().toISOString() }),
+        })
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}))
+          console.error("Join email error:", data?.message || resp.status)
+        }
+      } catch (emailErr) {
+        console.error("Join email error:", emailErr)
+      }
+
       setSubmitted(true)
       toast.success("Welcome to the family! Application received.")
     } catch (err) {
