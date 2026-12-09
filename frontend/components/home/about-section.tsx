@@ -70,6 +70,13 @@ export function AboutSection() {
               practice experiential and resource-based learning. The bond between students and
               teachers isn&apos;t institutional — it&apos;s personal and rooted in mutual respect.
             </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+              Prarambha Path Educational Services (PPES) is a registered Micro, Small and Medium
+              Enterprise (MSME) under the Government of India&apos;s Udyam Registration initiative.
+              Udyam Registration No.:{" "}
+              <strong className="font-semibold text-deep-blue">UDYAM-GA-01-0062293</strong>,
+              registered 21 August 2026.
+            </p>
 
             {/* Values list */}
             <ul className="mt-8 space-y-3">

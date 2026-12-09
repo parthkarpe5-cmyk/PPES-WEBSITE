@@ -45,7 +45,7 @@ const faculties = [
     {
         name: "Chandrashekhar Laxuman Parab Gaonkar",
         image: "/ppes/gurujis/chandra.jpeg",
-        studies: "Second Year Bachelor of Science",
+        studies: "Third Year Bachelor of Science",
         role: "Founding Member",
         department: "Founding",
         contribution:
@@ -56,7 +56,7 @@ const faculties = [
     {
         name: "Anish Bhiva Naik",
         image: "/ppes/gurujis/anish.jpeg",
-        studies: "Second Year Bachelor of Arts",
+        studies: "Third Year Bachelor of Arts",
         role: "Founding Member",
         department: "Founding",
         contribution:
@@ -67,7 +67,7 @@ const faculties = [
     {
         name: "Parth Karpe",
         image: "/ppes/gurujis/parth.jpeg",
-        studies: "Second Year, Computer Engineering",
+        studies: "Third Year, Computer Engineering",
         role: "Founding Member",
         department: "Founding",
         contribution:
@@ -78,7 +78,7 @@ const faculties = [
     {
         name: "Samesh Parsekar",
         image: "/ppes/gurujis/samesh.jpeg",
-        studies: "Second Year Bachelor of Science",
+        studies: "Third Year Bachelor of Science",
         role: "Founding Member",
         department: "Founding",
         contribution:
@@ -102,7 +102,7 @@ const faculties = [
     {
         name: "Adarsh Sajikumar Pillai",
         image: "/ppes/gurujis/adarsh.jpeg",
-        studies: "Second Year Bachelor of Commerce",
+        studies: "Third Year Bachelor of Commerce",
         role: " Accounting Manager",
         department: "Administration",
         contribution:
@@ -115,7 +115,7 @@ const faculties = [
     {
         name: "Saisha Naik",
         image: "/ppes/gurujis/saisha.jpeg",
-        studies: "Third Year Bachelor of Science, B.Ed",
+        studies: "Fourth Year Bachelor of Science, B.Ed",
         role: "Head of Science Department",
         department: "Science Department",
         contribution:
@@ -126,7 +126,7 @@ const faculties = [
     {
         name: "Anisha Gad",
         image: "/ppes/gurujis/anisha.jpeg",
-        studies: "Third Year Bachelor of Science, B.Ed",
+        studies: "Fourth Year Bachelor of Science, B.Ed",
         role: "Teacher, Science Department",
         department: "Science Department",
         contribution:
@@ -137,7 +137,7 @@ const faculties = [
     {
         name: "Mansi Mandrekar",
         image: "/ppes/gurujis/mansi.jpeg",
-        studies: "Second Year Bachelor of Arts",
+        studies: "Third Year Bachelor of Arts",
         role: "Teacher, Science Department",
         department: "Science Department",
         contribution:
@@ -148,7 +148,7 @@ const faculties = [
     {
         name: "Moheet Gaonkar",
         image: "/ppes/gurujis/moheet.jpeg",
-        studies: "Second Year VLSI Design and Technology",
+        studies: "Third Year VLSI Design and Technology",
         role: "Teacher, Science Department & Digital Wing",
         department: "Science & Digital Wing",
         contribution:
@@ -159,7 +159,7 @@ const faculties = [
     {
         name: "Chinmayee Kelkar",
         image: "/ppes/gurujis/chinmayee.jpeg",
-        studies: "Second Year Engineering",
+        studies: "Third Year Engineering",
         role: "Teacher, Science Department & Digital Wing",
         department: "Science & Digital Wing",
         contribution:
@@ -172,7 +172,7 @@ const faculties = [
     {
         name: "Salil Parab",
         image: "/ppes/gurujis/salil.jpeg",
-        studies: "Second Year Bachelor of Commerce",
+        studies: "Third Year Bachelor of Commerce",
         role: "Teacher, Mathematics Department",
         department: "Mathematics Department",
         contribution:
@@ -196,7 +196,7 @@ const faculties = [
     {
         name: "Roush Fernandez",
         image: "/ppes/gurujis/roush.jpeg",
-        studies: "Second Year Bachelor of Commerce",
+        studies: "Third Year Bachelor of Commerce",
         role: "Teacher, English and Social Science Department",
         department: "English & Social Science",
         contribution:

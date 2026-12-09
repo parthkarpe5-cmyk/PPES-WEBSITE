@@ -185,9 +185,14 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/8 pt-8 md:flex-row">
-          <p className="text-xs text-white/30">
-            &copy; {new Date().getFullYear()} Prarambha Path Evening School. All rights reserved.
-          </p>
+          <div className="flex flex-col items-center gap-1 md:items-start">
+            <p className="text-xs text-white/30">
+              &copy; {new Date().getFullYear()} Prarambha Path Evening School. All rights reserved.
+            </p>
+            <p className="text-xs text-white/30">
+              MSME Registered &middot; Udyam No. UDYAM-GA-01-0062293
+            </p>
+          </div>
           <p className="text-xs text-white/20">
             A student-led initiative from Mencurem, Bicholim, Goa
           </p>
