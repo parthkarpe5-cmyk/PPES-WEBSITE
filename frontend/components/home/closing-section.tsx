@@ -90,7 +90,7 @@ export function ClosingSection() {
             </div>
             <div>
               <p className="text-xs font-semibold text-sky uppercase tracking-wide">Location</p>
-              <p className="mt-0.5 text-sm text-deep-blue font-medium">Savardhat Village, Bicholim, Goa</p>
+              <p className="mt-0.5 text-sm text-deep-blue font-medium">Mencurem, Bicholim, Goa</p>
             </div>
           </div>
 

@@ -35,7 +35,7 @@ export default function ContactPage() {
                 {
                   icon: MapPin,
                   label: "Location",
-                  value: "Savardhat Village, Bicholim Taluka, Goa",
+                  value: "Mencurem, Bicholim, Goa",
                 },
                 {
                   icon: Mail,

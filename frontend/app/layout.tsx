@@ -14,9 +14,9 @@ const _spaceGrotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
-  title: "Prarambha Path Evening School — The Initial Path Towards Holistic Success",
+  title: "Prarambha Path Educational Services — The Initial Path Towards Holistic Success",
   description:
-    "P.P.E.S. is a student-led evening school in Savardhat Village, Goa, transforming education through experiential learning, Gurukul values, leadership development, and holistic growth since 2024.",
+    "P.P.E.S. is a student-led evening school in Mencurem, Bicholim, Goa, transforming education through experiential learning, Gurukul values, leadership development, and holistic growth since 2024.",
 }
 
 export const viewport = {

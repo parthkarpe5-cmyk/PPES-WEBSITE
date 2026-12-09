@@ -42,7 +42,7 @@ export function HeroSection() {
           style={{ transitionDelay: "80ms" }}
         >
           <Sparkles className="h-3 w-3" />
-          Since 2024 · Savardhat, Goa
+          Since 2024 · Mencurem, Goa
         </div>
 
         {/* Logo */}
@@ -65,7 +65,7 @@ export function HeroSection() {
           <br />
           <span className="relative inline-block">
             <span className="bg-gradient-to-r from-saffron via-orange-400 to-saffron bg-clip-text text-transparent">
-              Evening School
+              Educational Services
             </span>
           </span>
         </h1>
@@ -84,7 +84,7 @@ export function HeroSection() {
           style={{ transitionDelay: "420ms" }}
         >
           <MapPin className="h-3.5 w-3.5 text-saffron/60" />
-          Savardhat Village, Bicholim, Goa
+          Mencurem, Bicholim, Goa
         </div>
 
         {/* CTAs */}

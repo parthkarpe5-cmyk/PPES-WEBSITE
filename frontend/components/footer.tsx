@@ -71,7 +71,7 @@ export function Footer() {
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-white/55">
-              Prarambha Path Evening School — Empowering students in Savardhat through
+              Prarambha Path Evening School — Empowering students in Mencurem, Bicholim through
               experiential learning, Gurukul values, and holistic growth.
             </p>
 
@@ -129,7 +129,7 @@ export function Footer() {
                   <MapPin className="h-3.5 w-3.5 text-sky" />
                 </div>
                 <span className="text-sm text-white/55 leading-relaxed">
-                  Savardhat Village, Bicholim Taluka, Goa
+                  Mencurem, Bicholim, Goa
                 </span>
               </li>
               <li className="flex items-start gap-3">
@@ -189,7 +189,7 @@ export function Footer() {
             &copy; {new Date().getFullYear()} Prarambha Path Evening School. All rights reserved.
           </p>
           <p className="text-xs text-white/20">
-            A student-led initiative from Savardhat, Goa
+            A student-led initiative from Mencurem, Bicholim, Goa
           </p>
         </div>
       </div>
