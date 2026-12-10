@@ -1,38 +1,37 @@
 rules_version = '2';
 
-// Firestore security rules for project "pppath".
-// Paste into Firebase console > Firestore Database > Rules, then Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // People allowed to manage gallery albums (must match ADMIN_EMAILS on Vercel).
-    function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email.lower() in [
-          'prarambhpath4444@gmail.com'
-        ];
+    // Allow anyone to submit a contact enquiry
+    match /contact_submissions/{submission} {
+      allow create: if true;
+      allow read, update, delete: if false;
     }
 
-    // Website forms: anyone can submit, nobody can read or change submissions from the site.
-    match /contact_submissions/{id} {
+    // Allow anyone to apply to join
+    match /join_submissions/{submission} {
       allow create: if true;
-    }
-    match /join_submissions/{id} {
-      allow create: if true;
+      allow read, update, delete: if false;
     }
 
-    // Gallery albums: everyone can view, only admins can add, edit or delete.
-    match /albums/{slug} {
+    // Gallery albums: everyone can view, only the gallery admin can add, edit or delete
+    match /albums/{album} {
       allow read: if true;
-      allow create, update: if isAdmin()
+      allow create, update: if isGalleryAdmin()
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 80
         && request.resource.data.category in ['events', 'felicitations', 'trips', 'competitions']
         && request.resource.data.images is list
         && request.resource.data.images.size() > 0
         && request.resource.data.images.size() <= 100;
-      allow delete: if isAdmin();
+      allow delete: if isGalleryAdmin();
     }
+
+    function isGalleryAdmin() {
+      return request.auth != null
+        && request.auth.token.email.lower() == 'prarambhpath4444@gmail.com';
+    }
+
   }
 }
