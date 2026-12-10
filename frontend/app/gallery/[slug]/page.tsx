@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
@@ -12,7 +12,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Quote,
-    Play,
+    Maximize2,
 } from "lucide-react"
 import { getGalleryItem } from "@/lib/gallery-data"
 
@@ -20,61 +20,144 @@ function Lightbox({
     images,
     currentIndex,
     onClose,
-    onPrev,
-    onNext,
+    onSelect,
 }: {
     images: { src: string; alt: string }[]
     currentIndex: number
     onClose: () => void
-    onPrev: () => void
-    onNext: () => void
+    onSelect: (index: number) => void
 }) {
     const image = images[currentIndex]
+    const count = images.length
+    const touchStartX = useRef<number | null>(null)
+    const thumbRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+    const prev = useCallback(() => onSelect((currentIndex - 1 + count) % count), [currentIndex, count, onSelect])
+    const next = useCallback(() => onSelect((currentIndex + 1) % count), [currentIndex, count, onSelect])
+
+    // Keyboard controls + lock page scroll while open
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose()
+            else if (e.key === "ArrowLeft") prev()
+            else if (e.key === "ArrowRight") next()
+        }
+        window.addEventListener("keydown", onKey)
+        const overflow = document.body.style.overflow
+        document.body.style.overflow = "hidden"
+        return () => {
+            window.removeEventListener("keydown", onKey)
+            document.body.style.overflow = overflow
+        }
+    }, [onClose, prev, next])
+
+    // Keep the active thumbnail in view
+    useEffect(() => {
+        thumbRefs.current[currentIndex]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+    }, [currentIndex])
+
+    // Preload neighbours so next/prev feel instant
+    useEffect(() => {
+        if (count < 2) return
+        ;[images[(currentIndex + 1) % count], images[(currentIndex - 1 + count) % count]].forEach((img) => {
+            const el = new window.Image()
+            el.src = img.src
+        })
+    }, [currentIndex, count, images])
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm">
-            {/* Close */}
-            <button
-                onClick={onClose}
-                className="absolute right-4 top-4 z-10 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
-                aria-label="Close lightbox"
+        <div
+            className="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Photo viewer"
+        >
+            {/* Top bar */}
+            <div className="flex items-center justify-between px-4 py-3 text-sm text-white/70">
+                <span>
+                    {currentIndex + 1} / {count}
+                </span>
+                <button
+                    onClick={onClose}
+                    className="rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+                    aria-label="Close"
+                >
+                    <X className="h-5 w-5" />
+                </button>
+            </div>
+
+            {/* Main image */}
+            <div
+                className="relative flex flex-1 items-center justify-center px-4 md:px-20 min-h-0"
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) onClose()
+                }}
+                onTouchStart={(e) => {
+                    touchStartX.current = e.touches[0].clientX
+                }}
+                onTouchEnd={(e) => {
+                    if (touchStartX.current === null) return
+                    const dx = e.changedTouches[0].clientX - touchStartX.current
+                    if (Math.abs(dx) > 50) (dx > 0 ? prev : next)()
+                    touchStartX.current = null
+                }}
             >
-                <X className="h-6 w-6" />
-            </button>
+                {count > 1 && (
+                    <button
+                        onClick={prev}
+                        className="absolute left-2 md:left-6 z-10 hidden sm:flex rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
+                        aria-label="Previous photo"
+                    >
+                        <ChevronLeft className="h-6 w-6" />
+                    </button>
+                )}
 
-            {/* Previous */}
-            {images.length > 1 && (
-                <button
-                    onClick={onPrev}
-                    className="absolute left-4 z-10 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
-                    aria-label="Previous image"
-                >
-                    <ChevronLeft className="h-6 w-6" />
-                </button>
-            )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                    key={image.src}
+                    src={image.src}
+                    alt={image.alt || "Gallery photo"}
+                    className="max-h-full max-w-full select-none rounded-lg object-contain animate-in fade-in duration-300"
+                    draggable={false}
+                />
 
-            {/* Image container */}
-            <div className="flex max-h-[80vh] max-w-[90vw] flex-col items-center">
-                <div className="relative flex h-[70vh] w-[80vw] items-center justify-center rounded-xl overflow-hidden bg-black/50">
-                    <Image src={image.src} alt={image.alt} fill className="object-contain" />
+                {count > 1 && (
+                    <button
+                        onClick={next}
+                        className="absolute right-2 md:right-6 z-10 hidden sm:flex rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
+                        aria-label="Next photo"
+                    >
+                        <ChevronRight className="h-6 w-6" />
+                    </button>
+                )}
+            </div>
+
+            {/* Caption */}
+            <p className="min-h-[2rem] px-6 pt-3 text-center text-sm text-white/75">
+                {image.alt}
+            </p>
+
+            {/* Thumbnail strip */}
+            {count > 1 && (
+                <div className="flex gap-2 overflow-x-auto px-4 pb-4 pt-2 justify-start md:justify-center [scrollbar-width:none]">
+                    {images.map((img, i) => (
+                        <button
+                            key={img.src + i}
+                            ref={(el) => {
+                                thumbRefs.current[i] = el
+                            }}
+                            onClick={() => onSelect(i)}
+                            className={`relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-md transition-all ${
+                                i === currentIndex ? "ring-2 ring-gold opacity-100" : "opacity-50 hover:opacity-90"
+                            }`}
+                            aria-label={`Show photo ${i + 1}`}
+                        >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={img.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        </button>
+                    ))}
                 </div>
-                <p className="mt-3 text-sm text-white/60">{image.alt}</p>
-            </div>
-
-            {/* Next */}
-            {images.length > 1 && (
-                <button
-                    onClick={onNext}
-                    className="absolute right-4 z-10 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
-                    aria-label="Next image"
-                >
-                    <ChevronRight className="h-6 w-6" />
-                </button>
             )}
-
-            {/* Counter */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-sm">
-                {currentIndex + 1} / {images.length}
-            </div>
         </div>
     )
 }
@@ -84,6 +167,7 @@ export default function GalleryDetailPage() {
     const slug = params.slug as string
     const item = getGalleryItem(slug)
     const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+    const closeLightbox = useCallback(() => setLightboxIndex(null), [])
 
     if (!item) {
         return (
@@ -112,21 +196,18 @@ export default function GalleryDetailPage() {
                 <Lightbox
                     images={item.images}
                     currentIndex={lightboxIndex}
-                    onClose={() => setLightboxIndex(null)}
-                    onPrev={() =>
-                        setLightboxIndex(
-                            (lightboxIndex - 1 + item.images.length) % item.images.length
-                        )
-                    }
-                    onNext={() =>
-                        setLightboxIndex((lightboxIndex + 1) % item.images.length)
-                    }
+                    onClose={closeLightbox}
+                    onSelect={setLightboxIndex}
                 />
             )}
 
             {/* Large header */}
             <section className="relative flex h-72 items-end md:h-96 overflow-hidden">
-                {item.thumbnailHeaderStyle ? (
+                {item.images.length === 0 ? (
+                    <div className={`absolute inset-0 flex items-center justify-center bg-gradient-to-br ${item.gradient} text-6xl`}>
+                        {item.icon}
+                    </div>
+                ) : item.thumbnailHeaderStyle ? (
                     <img
                         src={item.thumbnail}
                         alt={item.title}
@@ -185,26 +266,38 @@ export default function GalleryDetailPage() {
                     <div className="mt-16">
                         <h2 className="text-xl font-bold text-deep-blue font-display">Photo Gallery</h2>
                         <div className="mt-2 h-1 w-12 rounded-full bg-gold" />
-                        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {item.images.length === 0 ? (
+                            <p className="mt-8 text-sm text-muted-foreground">Photos coming soon.</p>
+                        ) : (
+                        <div className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3">
                             {item.images.map((img, index) => (
                                 <button
                                     key={index}
                                     onClick={() => setLightboxIndex(index)}
-                                    className="group relative flex items-center justify-center overflow-hidden rounded-xl bg-muted transition-all hover:shadow-lg"
-                                    style={{ aspectRatio: "4/3" }}
+                                    className="group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-xl bg-muted transition-shadow hover:shadow-lg"
+                                    aria-label={`Open photo ${index + 1}${img.alt ? `: ${img.alt}` : ""}`}
                                 >
-                                    <Image src={img.src} alt={img.alt} fill className="object-cover object-center transition-transform duration-500 group-hover:scale-110" />
-                                    <div className="absolute inset-0 flex items-center justify-center bg-transparent transition-all group-hover:bg-black/30">
-                                        <div className="scale-0 rounded-full bg-white/20 p-3 backdrop-blur-sm transition-transform group-hover:scale-100">
-                                            <Play className="h-6 w-6 text-white" />
-                                        </div>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                        src={img.src}
+                                        alt={img.alt || `${item.title} photo ${index + 1}`}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                                    />
+                                    <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/25" />
+                                    <div className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                                        <Maximize2 className="h-4 w-4" />
                                     </div>
-                                    <span className="absolute bottom-2 left-2 right-2 rounded-lg bg-black/40 px-3 py-1.5 text-xs text-white backdrop-blur-sm opacity-0 transition-opacity group-hover:opacity-100">
-                                        {img.alt}
-                                    </span>
+                                    {img.alt && (
+                                        <span className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2.5 pt-6 text-left text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+                                            {img.alt}
+                                        </span>
+                                    )}
                                 </button>
                             ))}
                         </div>
+                        )}
                     </div>
 
                     {/* Video embed placeholder */}

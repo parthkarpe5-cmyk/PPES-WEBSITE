@@ -1,4 +1,4 @@
-export type GalleryCategory = "events" | "trips" | "competitions"
+export type GalleryCategory = "events" | "felicitations" | "trips" | "competitions"
 
 export interface GalleryImage {
     src: string
@@ -90,21 +90,21 @@ export const galleryItems: GalleryItem[] = [
         thumbnail: "/ppes/events/my_health_my_growth/mhmg1.jpg",
         images: [
             { src: "/ppes/events/my_health_my_growth/mhmg2.jpg", alt: "Dr. Amita addressing students" },
-            { src: "/ppes/events/my_health_my_growth/mhmg3.jpg", alt: "Stdents and Parents" },
+            { src: "/ppes/events/my_health_my_growth/mhmg3.jpg", alt: "Students and parents" },
             { src: "/ppes/events/my_health_my_growth/mhmg4.jpg", alt: "Event poster" },
-            { src: "/ppes/events/my_health_my_growth/mhmg5.jpg", alt: "The core team!!" },
-            { src: "/ppes/events/my_health_my_growth/mhmg6.jpg", alt: "A way of thank you to MAM" },
-            { src: "/ppes/events/my_health_my_growth/mhmg7.jpg", alt: "prize to student " },
-            { src: "/ppes/events/my_health_my_growth/mhmg8.jpg", alt: "prize to parent" },
-            { src: "/ppes/events/my_health_my_growth/mhmg9.jpg", alt: "THANK YOU Vasant Sir" },
-            { src: "/ppes/events/my_health_my_growth/mhmg10.jpg", alt: "PPES - One family " },
+            { src: "/ppes/events/my_health_my_growth/mhmg5.jpg", alt: "The core team" },
+            { src: "/ppes/events/my_health_my_growth/mhmg6.jpg", alt: "A token of thanks to Dr. Amita" },
+            { src: "/ppes/events/my_health_my_growth/mhmg7.jpg", alt: "Prize for a student" },
+            { src: "/ppes/events/my_health_my_growth/mhmg8.jpg", alt: "Prize for a parent" },
+            { src: "/ppes/events/my_health_my_growth/mhmg9.jpg", alt: "Thanking Vasant Sir" },
+            { src: "/ppes/events/my_health_my_growth/mhmg10.jpg", alt: "PPES, one family" },
             { src: "/ppes/events/my_health_my_growth/mhmg11.jpg", alt: "Closing ceremony" },
             { src: "/ppes/events/my_health_my_growth/mhmg13.jpg", alt: "Health check-up station" },
             { src: "/ppes/events/my_health_my_growth/mhmg14.jpg", alt: "Dr. Amita addressing students" },
-            { src: "/ppes/events/my_health_my_growth/mhmg15.jpg", alt: "Token of love to Dr Amita from Vasant sir , along with Priti Tr and Nitin Sir" },
-            { src: "/ppes/events/my_health_my_growth/mhmg16.jpg", alt: "prize to student" },
-            { src: "/ppes/events/my_health_my_growth/mhmg17.jpg", alt: "prize to student" },
-            { src: "/ppes/events/my_health_my_growth/mhmg18.jpg", alt: "Priti teacher's Margadarshan" }
+            { src: "/ppes/events/my_health_my_growth/mhmg15.jpg", alt: "Vasant Sir, Priti Teacher and Nitin Sir thanking Dr. Amita" },
+            { src: "/ppes/events/my_health_my_growth/mhmg16.jpg", alt: "Prize for a student" },
+            { src: "/ppes/events/my_health_my_growth/mhmg17.jpg", alt: "Prize for a student" },
+            { src: "/ppes/events/my_health_my_growth/mhmg18.jpg", alt: "Guidance from Priti Teacher" }
         ],
         studentQuote: {
             text: "We learned that staying healthy starts with small decisions every day.",
@@ -175,6 +175,40 @@ export const galleryItems: GalleryItem[] = [
         ],
         gradient: "from-cyan-500 to-blue-700",
         icon: "🤖",
+    },
+    {
+        slug: "robotics-workshop",
+        title: "Robotics Workshop",
+        category: "events",
+        date: "11 January 2026",
+        location: "Savardhat, Bicholim",
+        description:
+            "Prarambha Path Evening School (PPES), Savardhat, Bicholim, conducted a hands-on Robotics Workshop for its students on 11 January 2026. The workshop was conducted by Shri Bhikaji Gawade, assisted by Shri Jaganath Palyekar, initiated by Sansrujan Information Technology and supported & powered by Qurious Mind Infotainment Pvt. Ltd., Vasco, Goa. Students were introduced to the basics of robotics through an interactive talk, followed by a practical session where they built a robot and learned the concept of gearing. For many students, this was their first exposure to robotics, making the experience both exciting and inspiring. The session concluded with guidance on future opportunities in robotics and technology, motivating students to explore new learning paths. The workshop was coordinated by Shri Anish Bhiva Naik (Founding Member, PPES) and Shri Prathamesh Shinde. Students need access to future technologies, and such workshops help transform curiosity into confidence.",
+        shortDescription:
+            "Students built their first robot and learned the concept of gearing.",
+        // TODO: add photos to /public/ppes/events/robotics_workshop/ and list them below
+        thumbnail: "/ppes/events/robotics_workshop/r1.jpg",
+        images: [],
+        gradient: "from-slate-500 to-sky-700",
+        icon: "🦾",
+    },
+
+    // ── Felicitations ─────────────────────────────
+    {
+        slug: "10th-std-felicitation",
+        title: "Felicitation of 10th Std Batch",
+        category: "felicitations",
+        date: "14 June 2025",
+        location: "Prarambha Path Evening School",
+        description:
+            "A proud beginning and a memorable milestone. We celebrated the dedication, hard work and achievements of our 10th Std students at our very first felicitation programme. This felicitation was not just an event, but a recognition of perseverance and dreams turning into reality. We thank Sir Subhash Pal for being our Chief Guest. Your success is an inspiration to many. Keep shining and reaching new heights! Heartiest congratulations to all our achievers, and many more milestones to come.",
+        shortDescription:
+            "Our very first felicitation programme, honouring the 10th Std batch.",
+        // TODO: add photos to /public/ppes/events/felicitation_10th/ and list them below
+        thumbnail: "/ppes/events/felicitation_10th/f1.jpg",
+        images: [],
+        gradient: "from-amber-500 to-orange-700",
+        icon: "🎓",
     },
 
     // ── Trips ─────────────────────────────────────
@@ -275,6 +309,7 @@ export const galleryItems: GalleryItem[] = [
 export const categoryLabels: Record<GalleryCategory | "all", string> = {
     all: "All",
     events: "Events & Workshops",
+    felicitations: "Felicitations",
     trips: "Trips",
     competitions: "Competitions",
 }

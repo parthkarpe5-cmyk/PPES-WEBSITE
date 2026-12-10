@@ -21,7 +21,11 @@ function GalleryCard({ item }: { item: GalleryItem }) {
         <div className="group overflow-hidden rounded-2xl border border-border bg-white transition-all hover:shadow-xl hover:shadow-sky/8">
             {/* Thumbnail Image */}
             <div className="relative flex h-52 items-center justify-center overflow-hidden">
-                {item.thumbnailHeaderStyle ? (
+                {item.images.length === 0 ? (
+                    <div className={`absolute inset-0 flex items-center justify-center bg-gradient-to-br ${item.gradient} text-6xl`}>
+                        {item.icon}
+                    </div>
+                ) : item.thumbnailHeaderStyle ? (
                     <img
                         src={item.thumbnail}
                         alt={item.title}
@@ -85,6 +89,7 @@ function GalleryCard({ item }: { item: GalleryItem }) {
 const categories: (GalleryCategory | "all")[] = [
     "all",
     "events",
+    "felicitations",
     "trips",
     "competitions",
 ]
@@ -139,7 +144,7 @@ export default function GalleryPage() {
                     {/* Category section headers */}
                     {activeFilter === "all" ? (
                         <>
-                            {(["events", "trips", "competitions"] as GalleryCategory[]).map(
+                            {(["events", "felicitations", "trips", "competitions"] as GalleryCategory[]).map(
                                 (cat) => {
                                     const items = galleryItems.filter(
                                         (i) => i.category === cat
