@@ -21,10 +21,22 @@ service cloud.firestore {
       allow create, update: if isGalleryAdmin()
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
-        && request.resource.data.category in ['events', 'felicitations', 'trips', 'competitions']
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.category.size() <= 60
         && request.resource.data.images is list
         && request.resource.data.images.size() > 0
         && request.resource.data.images.size() <= 100;
+      allow delete: if isGalleryAdmin();
+    }
+
+    // Gallery sections created from the admin page: everyone can view, only the gallery admin can add
+    match /sections/{section} {
+      allow read: if true;
+      allow create, update: if isGalleryAdmin()
+        && request.resource.data.label is string
+        && request.resource.data.label.size() > 0
+        && request.resource.data.label.size() <= 40;
       allow delete: if isGalleryAdmin();
     }
 

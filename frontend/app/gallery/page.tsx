@@ -2,24 +2,20 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { categoryLabels, type GalleryCategory } from "@/lib/gallery-data"
-import { useGalleryItems } from "@/lib/albums"
+import { categoryLabels } from "@/lib/gallery-data"
+import { builtInSections, useGalleryItems } from "@/lib/albums"
 import { GalleryCard } from "@/components/gallery/gallery-card"
 
-const categories: (GalleryCategory | "all")[] = [
-    "all",
-    "events",
-    "felicitations",
-    "trips",
-    "competitions",
-]
-
 export default function GalleryPage() {
-    const [activeFilter, setActiveFilter] = useState<GalleryCategory | "all">(
-        "all"
-    )
+    const [activeFilter, setActiveFilter] = useState<string>("all")
 
-    const galleryItems = useGalleryItems()
+    const { items: galleryItems, sections } = useGalleryItems()
+    const builtInIds = new Set(builtInSections.map((s) => s.id))
+    // Built-in sections always show as filters; sections made in the admin portal show once they have an album
+    const filterSections = [
+        { id: "all", label: categoryLabels.all },
+        ...sections.filter((s) => builtInIds.has(s.id) || galleryItems.some((i) => i.category === s.id)),
+    ]
 
     const filtered =
         activeFilter === "all"
@@ -62,7 +58,7 @@ export default function GalleryPage() {
             {/* Filter bar */}
             <section className="border-b border-border/60 bg-white py-5">
                 <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-2 px-6">
-                    {categories.map((cat) => (
+                    {filterSections.map(({ id: cat, label }) => (
                         <button
                             key={cat}
                             onClick={() => setActiveFilter(cat)}
@@ -71,7 +67,7 @@ export default function GalleryPage() {
                                     : "border border-border bg-white text-muted-foreground hover:border-sky hover:text-sky"
                                 }`}
                         >
-                            {categoryLabels[cat]}
+                            {label}
                         </button>
                     ))}
                 </div>
@@ -79,9 +75,9 @@ export default function GalleryPage() {
 
             {/* Category sections */}
             {activeFilter === "all" ? (
-                (["events", "felicitations", "trips", "competitions"] as GalleryCategory[])
-                    .filter((cat) => galleryItems.some((i) => i.category === cat))
-                    .map((cat, idx) => {
+                sections
+                    .filter((s) => galleryItems.some((i) => i.category === s.id))
+                    .map(({ id: cat, label }, idx) => {
                         const items = galleryItems.filter((i) => i.category === cat)
                         return (
                             <section
@@ -91,7 +87,7 @@ export default function GalleryPage() {
                                 <div className="pointer-events-none absolute inset-0" style={dotPattern} />
                                 <div className="relative mx-auto max-w-7xl px-6">
                                     <h2 className="text-2xl font-bold text-deep-blue font-display">
-                                        {categoryLabels[cat]}
+                                        {label}
                                     </h2>
                                     <div className="mt-2 h-1 w-12 rounded-full bg-gold" />
                                     <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">

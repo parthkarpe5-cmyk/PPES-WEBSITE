@@ -34,19 +34,24 @@ import {
 import { auth, db } from "@/lib/firebase"
 import {
     ALBUMS_COLLECTION,
+    SECTIONS_COLLECTION,
     albumToGalleryItem,
+    builtInSections,
     fetchAlbumDocs,
+    fetchCustomSections,
+    findSimilarSection,
     formatAlbumDate,
     slugify,
     type AlbumDoc,
+    type Section,
 } from "@/lib/albums"
-import { categoryLabels, galleryItems, type GalleryCategory } from "@/lib/gallery-data"
+import { galleryItems } from "@/lib/gallery-data"
 import { resizePhoto } from "@/lib/image-resize"
 import { PASSWORD_RULES } from "@/lib/password-rules"
 import { GalleryCard } from "@/components/gallery/gallery-card"
 import { AlbumView } from "@/components/gallery/album-view"
 
-const CATEGORIES: GalleryCategory[] = ["events", "felicitations", "trips", "competitions"]
+const NEW_SECTION = "__new__"
 const MAX_PHOTOS = 100
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -64,7 +69,8 @@ const photoSrc = (p: Photo) => (p.kind === "saved" ? p.src : p.previewUrl)
 interface FormState {
     slug: string | null // null = new album
     title: string
-    category: GalleryCategory
+    category: string // section id, or NEW_SECTION while creating one
+    newSectionName: string
     date: string
     location: string
     participants: string
@@ -79,6 +85,7 @@ const emptyForm = (): FormState => ({
     slug: null,
     title: "",
     category: "events",
+    newSectionName: "",
     date: new Date().toISOString().slice(0, 10),
     location: "",
     participants: "",
@@ -201,6 +208,7 @@ type View = { name: "list" } | { name: "form" } | { name: "preview" } | { name: 
 
 function Dashboard({ user }: { user: User }) {
     const [albums, setAlbums] = useState<{ id: string; data: AlbumDoc }[] | null>(null)
+    const [sections, setSections] = useState<Section[]>(builtInSections)
     const [view, setView] = useState<View>({ name: "list" })
     const [form, setForm] = useState<FormState>(emptyForm)
 
@@ -208,6 +216,9 @@ function Dashboard({ user }: { user: User }) {
         fetchAlbumDocs()
             .then(setAlbums)
             .catch(() => toast.error("Could not load albums."))
+        fetchCustomSections()
+            .then((custom) => setSections([...builtInSections, ...custom]))
+            .catch(() => undefined)
     }, [])
     useEffect(reload, [reload])
 
@@ -221,6 +232,7 @@ function Dashboard({ user }: { user: User }) {
             slug: id,
             title: a.title,
             category: a.category,
+            newSectionName: "",
             date: a.date,
             location: a.location || "",
             participants: a.participants || "",
@@ -267,15 +279,16 @@ function Dashboard({ user }: { user: User }) {
             </div>
 
             {view.name === "list" && (
-                <AlbumList albums={albums} onNew={startNew} onEdit={startEdit} onDelete={removeAlbum} />
+                <AlbumList albums={albums} sections={sections} onNew={startNew} onEdit={startEdit} onDelete={removeAlbum} />
             )}
             {view.name === "form" && (
-                <AlbumForm form={form} setForm={setForm} onCancel={() => setView({ name: "list" })} onPreview={() => setView({ name: "preview" })} />
+                <AlbumForm form={form} setForm={setForm} sections={sections} onCancel={() => setView({ name: "list" })} onPreview={() => setView({ name: "preview" })} />
             )}
             {view.name === "preview" && (
                 <Preview
                     user={user}
                     form={form}
+                    sections={sections}
                     existingIds={(albums || []).map((a) => a.id)}
                     onBack={() => setView({ name: "form" })}
                     onPublished={() => {
@@ -293,11 +306,13 @@ function Dashboard({ user }: { user: User }) {
 
 function AlbumList({
     albums,
+    sections,
     onNew,
     onEdit,
     onDelete,
 }: {
     albums: { id: string; data: AlbumDoc }[] | null
+    sections: Section[]
     onNew: () => void
     onEdit: (id: string, a: AlbumDoc) => void
     onDelete: (id: string, a: AlbumDoc) => void
@@ -321,7 +336,7 @@ function AlbumList({
                             <div className="min-w-0 flex-1">
                                 <p className="truncate font-semibold text-deep-blue">{data.title}</p>
                                 <p className="text-xs text-muted-foreground">
-                                    {categoryLabels[data.category]} · {formatAlbumDate(data.date)} · {data.images.length} photos
+                                    {sections.find((s) => s.id === data.category)?.label ?? data.category} · {formatAlbumDate(data.date)} · {data.images.length} photos
                                 </p>
                             </div>
                             <Link href={`/gallery/${id}`} target="_blank" className="hidden text-sm text-sky hover:underline sm:inline">
@@ -349,11 +364,13 @@ function AlbumList({
 function AlbumForm({
     form,
     setForm,
+    sections,
     onCancel,
     onPreview,
 }: {
     form: FormState
     setForm: React.Dispatch<React.SetStateAction<FormState>>
+    sections: Section[]
     onCancel: () => void
     onPreview: () => void
 }) {
@@ -401,8 +418,11 @@ function AlbumForm({
     const setCaption = (i: number, alt: string) =>
         setForm((f) => ({ ...f, photos: f.photos.map((p, j) => (j === i ? { ...p, alt } : p)) }))
 
+    const similar = form.category === NEW_SECTION && form.newSectionName.trim() ? findSimilarSection(form.newSectionName, sections) : undefined
+
     const missing = [
         !form.title.trim() && "title",
+        form.category === NEW_SECTION && (!slugify(form.newSectionName) || similar) && "a new section name",
         !form.date && "date",
         !form.shortDescription.trim() && "short description",
         !form.description.trim() && "full description",
@@ -421,16 +441,41 @@ function AlbumForm({
                     Title *
                     <input className={inputCls} value={form.title} maxLength={80} placeholder="e.g. Sports Day 2026" onChange={(e) => set("title", e.target.value)} />
                 </label>
-                <label className="block text-sm font-medium text-deep-blue">
-                    Section *
-                    <select className={inputCls} value={form.category} onChange={(e) => set("category", e.target.value as GalleryCategory)}>
-                        {CATEGORIES.map((c) => (
-                            <option key={c} value={c}>
-                                {categoryLabels[c]}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <div className="block text-sm font-medium text-deep-blue">
+                    <label>
+                        Section *
+                        <select className={inputCls} value={form.category} onChange={(e) => set("category", e.target.value)}>
+                            {sections.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.label}
+                                </option>
+                            ))}
+                            <option value={NEW_SECTION}>+ Create new section…</option>
+                        </select>
+                    </label>
+                    {form.category === NEW_SECTION && (
+                        <div className="mt-2">
+                            <input
+                                className={inputCls}
+                                value={form.newSectionName}
+                                maxLength={40}
+                                placeholder="New section name, e.g. Cultural Programmes"
+                                autoFocus
+                                onChange={(e) => set("newSectionName", e.target.value)}
+                            />
+                            {similar ? (
+                                <p className="mt-1 text-xs font-normal text-saffron">
+                                    “{similar.label}” already exists.{" "}
+                                    <button type="button" className="font-semibold underline" onClick={() => setForm((f) => ({ ...f, category: similar.id, newSectionName: "" }))}>
+                                        Use it instead
+                                    </button>
+                                </p>
+                            ) : (
+                                <p className="mt-1 text-xs font-normal text-muted-foreground">It appears on the Gallery page once you publish this album.</p>
+                            )}
+                        </div>
+                    )}
+                </div>
                 <label className="block text-sm font-medium text-deep-blue">
                     Date *
                     <input type="date" className={inputCls} value={form.date} onChange={(e) => set("date", e.target.value)} />
@@ -523,22 +568,29 @@ function AlbumForm({
 function Preview({
     user,
     form,
+    sections,
     existingIds,
     onBack,
     onPublished,
 }: {
     user: User
     form: FormState
+    sections: Section[]
     existingIds: string[]
     onBack: () => void
     onPublished: () => void
 }) {
     const [progress, setProgress] = useState<string | null>(null)
 
+    const isNewSection = form.category === NEW_SECTION
+    const sectionName = form.newSectionName.trim().replace(/\s+/g, " ")
+    const categoryId = isNewSection ? slugify(sectionName) : form.category
+    const categoryLabel = isNewSection ? sectionName : sections.find((s) => s.id === form.category)?.label
+
     const draft: AlbumDoc = useMemo(
         () => ({
             title: form.title.trim(),
-            category: form.category,
+            category: categoryId,
             date: form.date,
             location: form.location.trim(),
             participants: form.participants.trim(),
@@ -547,9 +599,9 @@ function Preview({
             coverIndex: form.coverIndex,
             images: form.photos.map((p) => ({ src: photoSrc(p), alt: p.alt.trim() })),
         }),
-        [form]
+        [form, categoryId]
     )
-    const item = albumToGalleryItem(form.slug ?? "preview", draft)
+    const item = albumToGalleryItem(form.slug ?? "preview", draft, categoryLabel)
 
     const publish = async () => {
         try {
@@ -560,6 +612,12 @@ function Preview({
                 const base = slugify(`${draft.title} ${draft.date.slice(0, 4)}`) || "album"
                 slug = base
                 for (let n = 2; taken.has(slug) || (await getDoc(doc(db, ALBUMS_COLLECTION, slug))).exists(); n++) slug = `${base}-${n}`
+            }
+
+            // Create the new section first (skipped if someone already made it)
+            if (isNewSection) {
+                const ref = doc(db, SECTIONS_COLLECTION, categoryId)
+                if (!(await getDoc(ref)).exists()) await setDoc(ref, { label: sectionName, createdAt: Date.now() })
             }
 
             const headers = await authHeaders(user)

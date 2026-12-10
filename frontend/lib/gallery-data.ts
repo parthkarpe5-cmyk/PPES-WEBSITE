@@ -1,4 +1,8 @@
+/** Built-in sections. Sections created from the admin portal are plain strings (their Firestore id). */
 export type GalleryCategory = "events" | "felicitations" | "trips" | "competitions"
+
+/** Order of the built-in sections on the Gallery page. */
+export const builtInCategories: GalleryCategory[] = ["events", "felicitations", "trips", "competitions"]
 
 export interface GalleryImage {
     src: string
@@ -8,7 +12,9 @@ export interface GalleryImage {
 export interface GalleryItem {
     slug: string
     title: string
-    category: GalleryCategory
+    category: GalleryCategory | (string & {})
+    /** Display name for sections created in the admin portal */
+    categoryLabel?: string
     date: string
     location?: string
     description: string
@@ -346,7 +352,7 @@ export const galleryItems: GalleryItem[] = [
 
 ]
 
-export const categoryLabels: Record<GalleryCategory | "all", string> = {
+export const categoryLabels: Record<string, string> = {
     all: "All",
     events: "Events & Workshops",
     felicitations: "Felicitations",

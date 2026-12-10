@@ -31,7 +31,7 @@ export function GalleryCard({ item }: { item: GalleryItem }) {
                 <div className="absolute inset-0 bg-gradient-to-br from-black/10 to-transparent transition-all group-hover:bg-black/20 z-10" />
                 {/* Category badge */}
                 <span className="absolute right-3 top-3 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                    {categoryLabels[item.category]}
+                    {item.categoryLabel ?? categoryLabels[item.category] ?? item.category}
                 </span>
             </div>
 
