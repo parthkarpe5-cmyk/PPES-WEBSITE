@@ -251,8 +251,15 @@ export default function GalleryDetailPage() {
             </section>
 
             {/* Content */}
-            <section className="bg-white py-16">
-                <div className="mx-auto max-w-7xl px-6">
+            <section className="relative bg-[#FFFBF3] py-16">
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        backgroundImage: "radial-gradient(rgba(31, 78, 121, 0.07) 1px, transparent 1px)",
+                        backgroundSize: "22px 22px",
+                    }}
+                />
+                <div className="relative mx-auto max-w-7xl px-6">
                     {/* Description */}
                     <div className="mx-auto max-w-3xl">
                         <h2 className="text-xl font-bold text-deep-blue font-display">About This Event</h2>
