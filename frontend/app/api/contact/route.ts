@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { Resend } from "resend"
+import { checkSubmission } from "@/lib/spam-guard"
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -12,14 +13,21 @@ function escapeHtml(value: unknown): string {
 
 export async function POST(request: Request) {
   try {
-    const {
-      name,
-      email,
-      phone,
-      subject,
-      message,
-      createdAt,
-    } = await request.json()
+    const body = await request.json()
+
+    const check = checkSubmission(request, body ?? {}, {
+      name: 100,
+      email: 200,
+      phone: 30,
+      subject: 100,
+      message: 5000,
+    })
+    if (!check.ok) {
+      if (check.silent) return NextResponse.json({ success: true, message: "Email sent" })
+      return NextResponse.json({ success: false, message: check.message }, { status: check.status })
+    }
+
+    const { name, email, phone, subject, message, createdAt } = body
 
     if (!name || !email || !message) {
       return NextResponse.json(

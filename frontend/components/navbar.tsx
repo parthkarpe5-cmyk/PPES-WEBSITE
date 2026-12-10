@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils"
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "#about", label: "About" },
+  { href: "/#about", label: "About" },
   { href: "/faculties", label: "Acharya Mandal" },
-  { href: "#journey", label: "Journey" },
+  { href: "/#journey", label: "Journey" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
 ]

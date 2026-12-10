@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { UserPlus, CheckCircle, Heart, Users, BookOpen, Lightbulb, Loader2, AlertCircle } from "lucide-react"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { HoneypotField } from "@/components/honeypot-field"
 import { db } from "@/lib/firebase"
 import { toast } from "sonner"
 
@@ -27,6 +28,8 @@ export default function JoinPage() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [honeypot, setHoneypot] = useState("")
+  const startedAt = useRef(Date.now())
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -48,6 +51,14 @@ export default function JoinPage() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+
+    // Hidden field filled in: almost certainly a bot, so pretend it worked and send nothing.
+    if (honeypot) {
+      setSubmitted(true)
+      setLoading(false)
+      return
+    }
+
     try {
       await addDoc(collection(db, "join_submissions"), {
         ...form,
@@ -60,7 +71,12 @@ export default function JoinPage() {
         const resp = await fetch("/api/join", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...form, createdAt: new Date().toISOString() }),
+          body: JSON.stringify({
+            ...form,
+            website: honeypot,
+            startedAt: startedAt.current,
+            createdAt: new Date().toISOString(),
+          }),
         })
         if (!resp.ok) {
           const data = await resp.json().catch(() => ({}))
@@ -171,8 +187,9 @@ export default function JoinPage() {
             ) : (
                <form
                 onSubmit={handleSubmit}
-                className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm md:p-10"
+                className="relative rounded-2xl border border-gray-100 bg-white p-8 shadow-sm md:p-10"
               >
+                <HoneypotField value={honeypot} onChange={setHoneypot} />
                 <h2 className="text-xl font-bold text-deep-blue font-display">
                   Your Details
                 </h2>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { Resend } from "resend"
+import { checkSubmission } from "@/lib/spam-guard"
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -30,6 +31,21 @@ export async function POST(request: Request) {
         { success: false, message: "Name and email are required." },
         { status: 400 }
       )
+    }
+
+    const check = checkSubmission(request, body, {
+      name: 100,
+      email: 200,
+      phone: 30,
+      age: 10,
+      village: 100,
+      role: 60,
+      availability: 200,
+      motivation: 3000,
+    })
+    if (!check.ok) {
+      if (check.silent) return NextResponse.json({ success: true, message: "Email sent" })
+      return NextResponse.json({ success: false, message: check.message }, { status: check.status })
     }
 
     const apiKey = process.env.RESEND_API_KEY

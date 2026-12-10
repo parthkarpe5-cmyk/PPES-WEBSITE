@@ -36,9 +36,9 @@ const socialLinks = [
 ]
 
 const quickLinks = [
-  { href: "#about", label: "About Us" },
-  { href: "#vision", label: "Our Vision" },
-  { href: "#journey", label: "Our Journey" },
+  { href: "/#about", label: "About Us" },
+  { href: "/#vision", label: "Our Vision" },
+  { href: "/#journey", label: "Our Journey" },
   { href: "/faculties", label: "Acharya Mandal" },
   { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact Us" },

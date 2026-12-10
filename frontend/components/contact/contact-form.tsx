@@ -1,10 +1,11 @@
 "use client"
 // Production contact form integration
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Send, CheckCircle, Loader2, AlertCircle } from "lucide-react"
 import { collection, addDoc, serverTimestamp } from "firebase/firestore"
 import { db } from "@/lib/firebase"
 import { toast } from "sonner"
+import { HoneypotField } from "@/components/honeypot-field"
 
 const subjects = [
   "General Inquiry",
@@ -19,6 +20,8 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [honeypot, setHoneypot] = useState("")
+  const startedAt = useRef(Date.now())
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -38,6 +41,13 @@ export function ContactForm() {
 
     setLoading(true)
     setError(null)
+
+    // Hidden field filled in: almost certainly a bot, so pretend it worked and send nothing.
+    if (honeypot) {
+      setSubmitted(true)
+      setLoading(false)
+      return
+    }
 
     // First, save to Firestore (preserve existing behavior)
     try {
@@ -64,7 +74,12 @@ export function ContactForm() {
       const resp = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, createdAt: new Date().toISOString() }),
+        body: JSON.stringify({
+          ...formData,
+          website: honeypot,
+          startedAt: startedAt.current,
+          createdAt: new Date().toISOString(),
+        }),
       })
 
       const data = await resp.json().catch(() => ({}))
@@ -124,7 +139,8 @@ export function ContactForm() {
         </div>
       )}
 
-      <div className="mt-8 flex flex-col gap-5">
+      <div className="relative mt-8 flex flex-col gap-5">
+        <HoneypotField value={honeypot} onChange={setHoneypot} />
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-foreground">
             Full Name
