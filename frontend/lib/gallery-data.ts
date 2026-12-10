@@ -168,7 +168,7 @@ export const galleryItems: GalleryItem[] = [
         slug: "10th-std-felicitation",
         title: "Felicitation of 10th Std Batch",
         category: "felicitations",
-        date: "14 June 2025",
+        date: "14 June 2026",
         location: "Prarambha Path Evening School",
         description:
             "A proud beginning and a memorable milestone. We celebrated the dedication, hard work and achievements of our 10th Std students at our very first felicitation programme. This felicitation was not just an event, but a recognition of perseverance and dreams turning into reality. We thank Sir Subhash Pal for being our Chief Guest. Your success is an inspiration to many. Keep shining and reaching new heights! Heartiest congratulations to all our achievers, and many more milestones to come.",
