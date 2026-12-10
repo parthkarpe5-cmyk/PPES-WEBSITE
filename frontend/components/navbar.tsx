@@ -31,9 +31,8 @@ export function Navbar() {
     <header
       className={cn(
         "sticky top-0 z-50 transition-all duration-300",
-        scrolled
-          ? "border-b border-white/10 bg-navy/90 backdrop-blur-xl shadow-lg shadow-black/20"
-          : "bg-navy/80 backdrop-blur-md"
+        "border-b border-white/10 bg-navy backdrop-blur-xl",
+        scrolled && "shadow-lg shadow-black/20"
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
