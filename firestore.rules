@@ -9,8 +9,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email.lower() in [
-          'ADMIN_EMAIL_1',
-          'ADMIN_EMAIL_2'
+          'prarambhpath4444@gmail.com'
         ];
     }
 
