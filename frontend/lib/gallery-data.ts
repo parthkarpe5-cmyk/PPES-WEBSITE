@@ -124,20 +124,6 @@ export const galleryItems: GalleryItem[] = [
         shortDescription:
             "Students built their first robot and learned the concept of gearing.",
         thumbnail: "/ppes/events/ml_ai_workshop/m1.jpg",
-        thumbnailRotate: 0,
-        thumbnailHeaderStyle: {
-            position: "absolute",
-            height: "200%",
-            width: "100%",
-            left: 0,
-            top: "-95px",
-            right: 0,
-            bottom: 0,
-            transform: "rotate(-90deg)",
-            rotate: "0deg",
-            transformOrigin: "center",
-            color: "transparent",
-        },
         images: [
             { src: "/ppes/events/ml_ai_workshop/m2.jpg", alt: "Students exploring robotics concepts" },
             { src: "/ppes/events/ml_ai_workshop/m3.jpg", alt: "Hands-on building session" },
