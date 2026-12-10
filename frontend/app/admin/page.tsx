@@ -42,7 +42,7 @@ import {
 } from "@/lib/albums"
 import { categoryLabels, galleryItems, type GalleryCategory } from "@/lib/gallery-data"
 import { resizePhoto } from "@/lib/image-resize"
-import { PASSWORD_RULES, isStrongPassword } from "@/lib/password-rules"
+import { PASSWORD_RULES } from "@/lib/password-rules"
 import { GalleryCard } from "@/components/gallery/gallery-card"
 import { AlbumView } from "@/components/gallery/album-view"
 
@@ -643,7 +643,7 @@ function ChangePassword({ user, onDone }: { user: User; onDone: () => void }) {
     const [next, setNext] = useState("")
     const [confirm, setConfirm] = useState("")
     const [busy, setBusy] = useState(false)
-    const ok = isStrongPassword(next) && next === confirm && current.length > 0
+    const ok = next.length >= 6 && next === confirm && current.length > 0
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -679,7 +679,8 @@ function ChangePassword({ user, onDone }: { user: User; onDone: () => void }) {
                 New password
                 <input type="password" autoComplete="new-password" className={inputCls} value={next} onChange={(e) => setNext(e.target.value)} />
             </label>
-            <ul className="mt-3 space-y-1 text-xs">
+            <p className="mt-3 text-xs text-muted-foreground">At least 6 characters. Tips for a strong password:</p>
+            <ul className="mt-1 space-y-1 text-xs">
                 {PASSWORD_RULES.map((r) => (
                     <li key={r.label} className={r.test(next) ? "text-green-700" : "text-muted-foreground"}>
                         {r.test(next) ? "✓" : "○"} {r.label}
